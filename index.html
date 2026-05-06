@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Νοσηλευτική Λογοδοσία AI</title>
+<style>
+:root{
+  --bg:#f6f8fb;
+  --card:#ffffff;
+  --ink:#1f2937;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --blue:#2563eb;
+  --teal:#0f766e;
+  --cyan:#e7f5ff;
+  --green:#eaf7ee;
+  --amber:#fff7ed;
+  --rose:#fff1f2;
+  --violet:#f3f0ff;
+  --shadow:0 18px 48px rgba(15,23,42,.08);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 0% 0%,rgba(37,99,235,.10),transparent 30rem),
+    radial-gradient(circle at 100% 0%,rgba(15,118,110,.10),transparent 30rem),
+    var(--bg);
+}
+.app{width:min(1480px,100%);margin:auto;padding:18px}
+.header{
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  align-items:center;
+  padding:16px 20px;
+  border-radius:26px;
+  background:rgba(255,255,255,.94);
+  border:1px solid #fff;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+}
+.header h1{margin:0;font-size:clamp(1.8rem,3.5vw,3.4rem);letter-spacing:-.055em}
+.reset{
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:#f8fafc;
+  color:#334155;
+  padding:10px 16px;
+  font-weight:900;
+}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(410px,.88fr);gap:14px;align-items:start}
+.controls{display:grid;gap:12px}
+.card{
+  background:rgba(255,255,255,.96);
+  border:1px solid #fff;
+  border-radius:24px;
+  padding:15px;
+  box-shadow:var(--shadow);
+}
+.card.blue{background:linear-gradient(180deg,#fff,#f8fbff)}
+.card.green{background:linear-gradient(180deg,#fff,#f8fff9)}
+.card.amber{background:linear-gradient(180deg,#fff,#fffaf3)}
+.card.rose{background:linear-gradient(180deg,#fff,#fff8fa)}
+.card.violet{background:linear-gradient(180deg,#fff,#fbfaff)}
+.cardTitle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.card h2{margin:0;font-size:1.08rem;letter-spacing:-.02em}
+.hint{font-size:.86rem;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+button{font:inherit;cursor:pointer}
+.chip{
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:#f8fafc;
+  color:#334155;
+  padding:9px 13px;
+  font-weight:850;
+}
+.chip.active{
+  background:#1f2937;
+  color:white;
+  border-color:#1f2937;
+  box-shadow:0 10px 24px rgba(31,41,55,.16);
+}
+.chip.blue.active{background:#2563eb;border-color:#2563eb}
+.chip.green.active{background:#0f766e;border-color:#0f766e}
+.chip.amber.active{background:#b45309;border-color:#b45309}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.picker{
+  background:#f8fafc;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:11px;
+}
+.picker strong{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+}
+.current{
+  font-size:.84rem;
+  color:#1d4ed8;
+  background:#eaf1ff;
+  border-radius:999px;
+  padding:3px 8px;
+  white-space:nowrap;
+}
+.scroll{
+  height:140px;
+  overflow-y:auto;
+  display:grid;
+  gap:5px;
+  padding-right:2px;
+  scrollbar-width:thin;
+}
+.value{
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  background:white;
+  color:#1f2937;
+  padding:8px 6px;
+  font-weight:850;
+}
+.value small{color:#64748b}
+.value.selected{background:#1f2937;color:white}
+.value.selected small{color:#e2e8f0}
+.scoreLine{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border-radius:999px;
+  background:#1f2937;
+  color:white;
+  padding:8px 12px;
+  font-weight:900;
+}
+.badge.soft{background:#eaf1ff;color:#1d4ed8}
+.warningBox{
+  background:#fff7ed;
+  border:1px solid #fed7aa;
+  color:#9a3412;
+  border-radius:15px;
+  padding:10px;
+  margin:9px 0;
+  font-size:.9rem;
+}
+.notePanel{
+  position:sticky;
+  top:14px;
+  background:#111827;
+  color:white;
+  border-radius:26px;
+  padding:15px;
+  box-shadow:0 24px 70px rgba(17,24,39,.25);
+}
+.noteHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.noteHeader h2{margin:0;font-size:1.1rem}
+.copy{
+  border:0;
+  border-radius:999px;
+  background:#0f766e;
+  color:white;
+  padding:10px 16px;
+  font-weight:950;
+}
+.note{
+  width:100%;
+  min-height:720px;
+  border:0;
+  border-radius:18px;
+  padding:15px;
+  resize:vertical;
+  outline:none;
+  background:white;
+  color:#1f2937;
+  font-size:1rem;
+  line-height:1.58;
+}
+@media(max-width:1050px){
+  .layout{grid-template-columns:1fr}
+  .notePanel{position:static}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .note{min-height:420px}
+}
+@media(max-width:650px){
+  .app{padding:10px}
+  .header{align-items:flex-start;flex-direction:column}
+  .grid{grid-template-columns:1fr}
+  .chip{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <h1>Νοσηλευτική Λογοδοσία AI</h1>
+  <button class="reset" onclick="resetAll()">Επαναφορά</button>
+</header>
+
+<main class="layout">
+<section class="controls">
+
+  <div class="card blue">
+    <div class="cardTitle"><h2>Ζωτικά σημεία και NEWS2</h2></div>
+    <p class="hint">Επιλογή τιμών με κύλιση και κλικ. Οι μονάδες και τα σκορ προστίθενται αυτόματα.</p>
+    <div class="chips" id="spo2Scale"></div>
+    <div id="scaleWarning"></div>
+    <div class="grid" id="vitals"></div>
+    <div class="scoreLine">
+      <div class="badge">NEWS2: <span id="news2">0</span></div>
+      <div class="badge soft">Κλίμακα SpO₂: <span id="scaleBadge">1</span></div>
+    </div>
+  </div>
+
+  <div class="card violet">
+    <div class="cardTitle"><h2>D — Νευρολογική κατάσταση</h2></div>
+    <div class="chips" id="avpu"></div>
+    <div class="chips sub" id="alertExtras"></div>
+  </div>
+
+  <div class="card blue">
+    <div class="cardTitle"><h2>B — Αναπνευστικό</h2></div>
+    <div class="chips" id="breathing"></div>
+    <div id="oxygenOptions"></div>
+  </div>
+
+  <div class="card rose">
+    <div class="cardTitle"><h2>Πόνος</h2></div>
+    <div class="chips" id="painChoice"></div>
+    <div id="painOptions"></div>
+  </div>
+
+  <div class="card green">
+    <div class="cardTitle"><h2>Φλεβική πρόσβαση</h2></div>
+    <div class="chips" id="ivChoice"></div>
+    <div id="ivOptions"></div>
+  </div>
+
+  <div class="card amber">
+    <div class="cardTitle"><h2>Συμβάντα / παρεμβάσεις βάρδιας</h2></div>
+    <p class="hint">Οι επιλογές είναι διατυπωμένες ως κλινικές φράσεις ώστε να μπαίνουν φυσικά στη λογοδοσία.</p>
+    <div class="chips" id="events"></div>
+    <div id="transfusionOptions"></div>
+  </div>
+
+</section>
+
+<aside class="notePanel">
+  <div class="noteHeader">
+    <h2>Αυτόματη λογοδοσία</h2>
+    <button class="copy" onclick="copyNote()">Αντιγραφή</button>
+  </div>
+  <textarea class="note" id="note" readonly></textarea>
+</aside>
+</main>
+</div>
+
+<script>
+const initialState=()=>({
+ temp:36.8,hr:82,rr:18,sbp:120,dbp:70,spo2:97,spo2Scale:1,
+ avpu:'Σε εγρήγορση',oriented:true,cooperative:true,follows:true,
+ breathing:'room-air',o2device:'ρινικό καθετήρα',o2liters:2,distress:false,
+ pain:'no',vas:0,painLocation:'',painIntervention:'',
+ iv:'none',pivcAction:'',pivcSite:'',vip:0,cvcAction:'',cvcType:'',cvcSite:'',
+ events:[],
+ transfusion:false,bloodProduct:'συμπυκνωμένα ερυθρά',bloodUnits:1,bloodReaction:'χωρίς εμφάνιση μεταγγιστικής αντίδρασης'
+})
+let state=initialState()
+const range=(a,b,step=1)=>{const out=[];for(let v=a;v<=b;v+=step)out.push(Number(v.toFixed(1)));return out}
+const values={temp:range(35,41,.1),hr:range(30,180),rr:range(6,40),sbp:range(70,220),dbp:range(40,130),spo2:range(80,100),o2liters:range(0,15),vas:range(0,10),vip:range(0,5),bloodUnits:range(1,4)}
+const el=id=>document.getElementById(id)
+function btn(txt,active,fn,extra=''){return `<button class="chip ${extra} ${active?'active':''}" onclick="${fn}">${txt}</button>`}
+function set(k,v){state[k]=v;render()}
+function toggle(k){state[k]=!state[k];render()}
+function addEvent(e){state.events=state.events.includes(e)?state.events.filter(x=>x!==e):[...state.events,e];render()}
+function picker(label,key,unit){
+ return `<div class="picker"><strong>${label}<span class="current">${state[key]} ${unit}</span></strong><div class="scroll">`+
+ values[key].map(v=>`<button class="value ${String(state[key])===String(v)?'selected':''}" onclick="set('${key}',${typeof v==='number'?v:`'${v}'`})">${v} <small>${unit}</small></button>`).join('')+
+ `</div></div>`
+}
+function arrayPicker(label,key,arr){
+ return `<div class="picker"><strong>${label}<span class="current">${state[key]}</span></strong><div class="scroll">`+
+ arr.map(v=>`<button class="value ${state[key]===v?'selected':''}" onclick="set('${key}','${v}')">${v}</button>`).join('')+
+ `</div></div>`
+}
+function spo2Score(){
+ const x=state.spo2, oxygen=state.breathing==='oxygen'
+ if(state.spo2Scale===1){if(x<=91)return 3;if(x<=93)return 2;if(x<=95)return 1;return 0}
+ if(x<=83)return 3;if(x<=85)return 2;if(x<=87)return 1;if(x<=92)return 0
+ if(!oxygen&&x>=93)return 0
+ if(oxygen&&x<=94)return 1;if(oxygen&&x<=96)return 2;if(oxygen&&x>=97)return 3
+ return 0
+}
+function calculateNews2(){
+ let s=0,rr=state.rr,temp=state.temp,sbp=state.sbp,hr=state.hr
+ if(rr<=8)s+=3;else if(rr<=11)s+=1;else if(rr<=20)s+=0;else if(rr<=24)s+=2;else s+=3
+ s+=spo2Score()
+ if(state.breathing==='oxygen')s+=2
+ if(temp<=35)s+=3;else if(temp<=36)s+=1;else if(temp<=38)s+=0;else if(temp<=39)s+=1;else s+=2
+ if(sbp<=90)s+=3;else if(sbp<=100)s+=2;else if(sbp<=110)s+=1;else if(sbp<=219)s+=0;else s+=3
+ if(hr<=40)s+=3;else if(hr<=50)s+=1;else if(hr<=90)s+=0;else if(hr<=110)s+=1;else if(hr<=130)s+=2;else s+=3
+ if(state.avpu!=='Σε εγρήγορση')s+=3
+ return s
+}
+function note(){
+ const news=calculateNews2()
+ const scaleText=state.spo2Scale===2?'Κλίμακα SpO₂ 2':'Κλίμακα SpO₂ 1'
+ const vit=`Ζωτικά σημεία: Θ ${state.temp}°C, ΑΠ ${state.sbp}/${state.dbp} mmHg, σφύξεις ${state.hr}/min, αναπνοές ${state.rr}/min, SpO₂ ${state.spo2}%. NEWS2: ${news} (${scaleText}).`
+ const A='A: Αεραγωγός βατός.'
+ let B=state.breathing==='room-air'?`B: Αναπνέει αυτόματα σε αέρα δωματίου, με SpO₂ ${state.spo2}% και αναπνοές ${state.rr}/min.`:`B: Αναπνέει με υποστήριξη O₂ ${state.o2liters} L/min μέσω ${state.o2device}, με SpO₂ ${state.spo2}% και αναπνοές ${state.rr}/min.`
+ B+=state.distress?' Παρατηρείται αναπνευστική δυσχέρεια.':' Χωρίς εμφανή αναπνευστική δυσχέρεια κατά την καταγραφή.'
+ let C=`C: ΑΠ ${state.sbp}/${state.dbp} mmHg, σφύξεις ${state.hr}/min.`
+ if(state.sbp>=90&&state.sbp<160)C+=' Αιμοδυναμικά σταθερός/ή.'
+ if(state.iv==='pivc'){
+  if(state.pivcAction==='replacement')C+=` Αντικαταστάθηκε περιφερικός φλεβοκαθετήρας${state.pivcSite?' στη θέση '+state.pivcSite:''}, με VIP score ${state.vip}/5.`
+  else if(state.pivcAction==='insertion')C+=` Τοποθετήθηκε περιφερικός φλεβοκαθετήρας${state.pivcSite?' στη θέση '+state.pivcSite:''}, με VIP score ${state.vip}/5.`
+  else if(state.pivcAction==='removal')C+=` Αφαιρέθηκε περιφερικός φλεβοκαθετήρας${state.pivcSite?' από τη θέση '+state.pivcSite:''}, με VIP score ${state.vip}/5.`
+  else C+=` Φέρει περιφερικό φλεβοκαθετήρα${state.pivcSite?' στη θέση '+state.pivcSite:''}, με VIP score ${state.vip}/5.`
+ }
+ if(state.iv==='cvc'){
+  const action=state.cvcAction==='insertion'?'Τοποθετήθηκε':state.cvcAction==='removal'?'Αφαιρέθηκε':'Φέρει'
+  C+=` ${action} ${state.cvcType||'κεντρικός φλεβικός καθετήρας'}${state.cvcSite?' στη θέση '+state.cvcSite:''}.`
+ }
+ if(state.transfusion){
+  C+=` Χορηγήθηκαν ${state.bloodUnits} μονάδα/ες ${state.bloodProduct}, ${state.bloodReaction}.`
+ }
+ let D=''
+ if(state.avpu==='Σε εγρήγορση'){
+  const ex=[];if(state.oriented)ex.push('προσανατολισμένος/η');if(state.cooperative)ex.push('συνεργάσιμος/η');if(state.follows)ex.push('εκτελεί εντολές')
+  D=`D: Ασθενής σε εγρήγορση και με επαφή με το περιβάλλον${ex.length?', '+ex.join(', '):''}.`
+ } else D=`D: Επίπεδο συνείδησης κατά AVPU: ${state.avpu}.`
+ let E=`E: Θερμοκρασία ${state.temp}°C. `
+ if(state.pain==='no')E+='Δεν αναφέρει άλγος κατά την εκτίμηση.'
+ else{E+=`Αναφέρει ${state.painLocation||'άλγος'} έντασης ${state.vas}/10 κατά VAS.`;if(state.painIntervention)E+=` Παρέμβαση: ${state.painIntervention}.`}
+ if(state.events.length)E+=' Συμβάντα/παρεμβάσεις βάρδιας: '+state.events.join(', ')+'.'
+ return [vit,'',A,B,C,D,E,'','Συνεχίζεται η νοσηλευτική παρακολούθηση και η τεκμηρίωση μεταβολών.'].join('\n')
+}
+function render(){
+ el('spo2Scale').innerHTML=btn('Κλίμακα SpO₂ 1',state.spo2Scale===1,"set('spo2Scale',1)",'blue')+btn('Κλίμακα SpO₂ 2 — στόχος 88–92%',state.spo2Scale===2,"set('spo2Scale',2)",'amber')
+ el('scaleWarning').innerHTML=state.spo2Scale===2?`<div class="warningBox">Η Κλίμακα SpO₂ 2 χρησιμοποιείται μόνο όταν υπάρχει τεκμηριωμένος/ιατρικά καθορισμένος στόχος κορεσμού 88–92%.</div>`:''
+ el('scaleBadge').textContent=state.spo2Scale
+ el('vitals').innerHTML=[picker('Θερμοκρασία','temp','°C'),picker('Σφύξεις','hr','/min'),picker('Αναπνοές','rr','/min'),picker('SpO₂','spo2','%'),picker('Συστολική ΑΠ','sbp','mmHg'),picker('Διαστολική ΑΠ','dbp','mmHg')].join('')
+ el('news2').textContent=calculateNews2()
+ el('avpu').innerHTML=['Σε εγρήγορση','Ανταποκρίνεται στη φωνή','Ανταποκρίνεται στον πόνο','Δεν ανταποκρίνεται'].map(v=>btn(v,state.avpu===v,`set('avpu','${v}')`,'blue')).join('')
+ el('alertExtras').innerHTML=state.avpu==='Σε εγρήγορση'?btn('Προσανατολισμένος',state.oriented,"toggle('oriented')")+btn('Συνεργάσιμος',state.cooperative,"toggle('cooperative')")+btn('Εκτελεί εντολές',state.follows,"toggle('follows')"):''
+ el('breathing').innerHTML=btn('Αέρας δωματίου',state.breathing==='room-air',"set('breathing','room-air')",'blue')+btn('Οξυγόνο',state.breathing==='oxygen',"set('breathing','oxygen')",'blue')+btn('Αναπνευστική δυσχέρεια',state.distress,"toggle('distress')",'amber')
+ el('oxygenOptions').innerHTML=state.breathing==='oxygen'?`<div class="chips sub">`+['ρινικό καθετήρα','Venturi','απλή μάσκα','μάσκα μη επανεισπνοής'].map(v=>btn(v,state.o2device===v,`set('o2device','${v}')`)).join('')+`</div>`+picker('Ροή οξυγόνου','o2liters','L/min'):''
+ el('painChoice').innerHTML=btn('Χωρίς άλγος',state.pain==='no',"set('pain','no');set('vas',0)",'green')+btn('Άλγος',state.pain==='yes',"set('pain','yes')",'amber')
+ el('painOptions').innerHTML=state.pain==='yes'?picker('VAS','vas','/10')+`<div class="chips sub">`+['κοιλιακό άλγος','θωρακικό άλγος','κεφαλαλγία','άλγος κάτω άκρου','άλγος σημείου εισόδου'].map(v=>btn(v,state.painLocation===v,`set('painLocation','${v}')`)).join('')+`</div><div class="chips sub">`+['χορηγήθηκε αναλγητική αγωγή','ενημερώθηκε ιατρός','έγινε επανεκτίμηση άλγους'].map(v=>btn(v,state.painIntervention===v,`set('painIntervention','${v}')`)).join('')+`</div>`:''
+ el('ivChoice').innerHTML=btn('Χωρίς φλεβοκαθετήρα',state.iv==='none',"set('iv','none')")+btn('Περιφερικός φλεβοκαθετήρας',state.iv==='pivc',"set('iv','pivc')",'green')+btn('Κεντρικός φλεβικός καθετήρας',state.iv==='cvc',"set('iv','cvc')",'green')
+ if(state.iv==='pivc')el('ivOptions').innerHTML=`<div class="chips sub">`+btn('Τοποθέτηση',state.pivcAction==='insertion',"set('pivcAction','insertion')")+btn('Αντικατάσταση',state.pivcAction==='replacement',"set('pivcAction','replacement')")+btn('Αφαίρεση',state.pivcAction==='removal',"set('pivcAction','removal')")+btn('Υπάρχων ΠΦΚ',state.pivcAction==='',"set('pivcAction','')")+`</div><div class="chips sub">`+['δεξί άνω άκρο','αριστερό άνω άκρο','δεξιά άκρα χείρα','αριστερά άκρα χείρα','δεξιός πήχης','αριστερός πήχης'].map(v=>btn(v,state.pivcSite===v,`set('pivcSite','${v}')`)).join('')+`</div>`+picker('VIP score','vip','/5')
+ else if(state.iv==='cvc')el('ivOptions').innerHTML=`<div class="chips sub">`+btn('Τοποθέτηση',state.cvcAction==='insertion',"set('cvcAction','insertion')")+btn('Αφαίρεση',state.cvcAction==='removal',"set('cvcAction','removal')")+btn('Υπάρχων ΚΦΚ',state.cvcAction==='',"set('cvcAction','')")+`</div><div class="chips sub">`+['ΚΦΚ τριπλού αυλού','ΚΦΚ διπλού αυλού','PICC','καθετήρας αιμοκάθαρσης'].map(v=>btn(v,state.cvcType===v,`set('cvcType','${v}')`)).join('')+`</div><div class="chips sub">`+['δεξιά έσω σφαγίτιδα','αριστερή έσω σφαγίτιδα','δεξιά υποκλείδιος','αριστερή υποκλείδιος','δεξιά μηριαία','αριστερή μηριαία'].map(v=>btn(v,state.cvcSite===v,`set('cvcSite','${v}')`)).join('')+`</div>`
+ else el('ivOptions').innerHTML=''
+ const eventList=['επεισόδιο εμέτου','διαρροϊκές κενώσεις','αναφερόμενη πτώση ασθενούς','επιστροφή από πράξη/εξέταση','τοποθέτηση ουροκαθετήρα','μειωμένη διούρηση','αιματουρία','πυρετική κίνηση']
+ el('events').innerHTML=eventList.map(v=>btn(v,state.events.includes(v),`addEvent('${v}')`)).join('')+btn('Χορήγηση αίματος/παραγώγων',state.transfusion,"toggle('transfusion')",'amber')
+ el('transfusionOptions').innerHTML=state.transfusion?`<div class="sub">`+arrayPicker('Παράγωγο αίματος','bloodProduct',['συμπυκνωμένα ερυθρά','αιμοπετάλια','νωπό κατεψυγμένο πλάσμα','κρυοΐζημα'])+picker('Μονάδες','bloodUnits','')+arrayPicker('Αντίδραση','bloodReaction',['χωρίς εμφάνιση μεταγγιστικής αντίδρασης','με πυρετική αντίδραση και ενημέρωση ιατρού','με αλλεργική αντίδραση και ενημέρωση ιατρού','με διακοπή μετάγγισης και ενημέρωση ιατρού'])+`</div>`:''
+ el('note').value=note()
+}
+function resetAll(){state=initialState();render()}
+async function copyNote(){await navigator.clipboard.writeText(el('note').value);document.querySelector('.copy').textContent='Αντιγράφηκε';setTimeout(()=>document.querySelector('.copy').textContent='Αντιγραφή',1300)}
+window.set=set;window.toggle=toggle;window.addEvent=addEvent;window.resetAll=resetAll;window.copyNote=copyNote
+render()
+</script>
+</body>
+</html>
